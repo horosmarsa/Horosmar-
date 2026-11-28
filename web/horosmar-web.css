@@ -1,0 +1,22 @@
+/* Horosmar · pantalla de ingreso y barra de usuario (usa los colores de la app) */
+#hwLogin{position:fixed;inset:0;z-index:200;background:var(--bg,#f8f6f1);display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px 24px;overflow-y:auto}
+#hwLogin[hidden]{display:none!important}
+#hwLogin .hw-box{width:100%;max-width:400px;background:var(--surface,#fff);border:1px solid var(--line,#e4dccc);border-radius:12px;padding:22px 22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:12px;font-family:var(--f-body,system-ui,sans-serif);color:var(--ink,#1f1b16)}
+#hwLogin .hw-brand{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+#hwLogin .hw-brand img{width:48px;height:auto}
+#hwLogin .hw-brand small{display:block;color:var(--muted,#6b6256);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+#hwLogin .hw-brand b{font-family:var(--f-display,system-ui);font-size:22px}
+#hwLogin h2{font-family:var(--f-display,system-ui);font-size:20px;margin:4px 0 0}
+#hwLogin label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted,#6b6256);font-weight:500}
+#hwLogin input{font:inherit;font-size:16px;color:var(--ink,#1f1b16);background:var(--surface,#fff);border:1px solid var(--line,#e4dccc);border-radius:8px;padding:10px 11px;width:100%}
+#hwLogin .hw-btn{font:inherit;font-weight:600;font-size:16px;border-radius:8px;padding:11px;border:1px solid var(--line,#e4dccc);background:var(--surface,#fff);color:var(--ink,#1f1b16);cursor:pointer}
+#hwLogin .hw-btn.pri{background:var(--accent,#a4520f);border-color:var(--accent,#a4520f);color:var(--accent-ink,#fff)}
+#hwLogin .hw-btn:disabled{opacity:.55}
+#hwLogin .hw-err{margin:0;color:var(--bad,#b3261e);font-size:14px;font-weight:500}
+#hwLogin .hw-err[hidden]{display:none}
+#hwLogin .hw-ok{margin:0;color:var(--ok,#1d7a4a);font-size:14px}
+#hwLogin .hw-hint{margin:0;color:var(--muted,#6b6256);font-size:14px;line-height:1.45}
+#hwLogin .hw-links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#hwLogin .hw-lnk{background:none;border:0;padding:4px 0;color:var(--muted,#6b6256);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+#hwUser{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;justify-content:flex-end;margin-top:-4px}
+#hwUser .hw-chip{font-size:12px;color:var(--muted,#6b6256);background:var(--surface,#fff);border:1px solid var(--band-line,#ecd9b8);border-radius:99px;padding:3px 10px}
