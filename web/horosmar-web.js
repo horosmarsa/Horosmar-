@@ -202,6 +202,9 @@
         <fieldset><legend>Pasar los datos desde Claude</legend>
           <p class="hint" style="margin:0 0 8px">Elegí el archivo <b>horosmar_datos.json</b> que bajaste de la app de Claude. Se cargan o actualizan todos los registros; no se borra nada de lo que ya haya en la web.</p>
           <input type="file" id="hwImp" accept=".json,application/json">
+          <p class="hint" style="margin:10px 0 6px">O pegá acá lo que copiaste con «📋 Copiar datos para la web»:</p>
+          <textarea id="hwPega" rows="3" placeholder="Pegá acá (Ctrl+V)" style="width:100%;font-family:var(--f-mono);font-size:12px"></textarea>
+          <div style="margin-top:8px"><button class="btn pri" id="hwPegaOk">Cargar lo pegado</button></div>
           <p class="hint" id="hwImpMsg" style="margin:8px 0 0"></p>
         </fieldset>
         <p class="err" hidden></p>
@@ -243,11 +246,10 @@
       } catch (e) { err(msgAuth(e)); }
       $id('hwUAlta').disabled = false;
     };
-    $id('hwImp').onchange = async e => {
-      const f = e.target.files && e.target.files[0]; if (!f) return;
+    const importar = async texto => {
       const msg = $id('hwImpMsg');
       try {
-        const data = JSON.parse(await f.text());
+        const data = JSON.parse(texto);
         if (!data || data.formato !== 'horosmar-datos-1' || typeof data.colecciones !== 'object') throw new Error('formato');
         let total = 0, hechos = 0;
         for (const c of Object.keys(data.colecciones)) total += Object.keys(data.colecciones[c] || {}).length;
@@ -265,10 +267,11 @@
         }
         msg.innerHTML = '<b>Listo: se cargaron ' + hechos + ' registros.</b> Cerrá esta ventana y revisá que esté todo.';
       } catch (er) {
-        msg.textContent = er && er.message === 'formato' ? 'Ese archivo no es el respaldo de Horosmar (horosmar_datos.json).' : 'No se pudo cargar: ' + ((er && (er.code || er.message)) || 'error');
+        msg.textContent = er && (er.message === 'formato' || er instanceof SyntaxError) ? 'Eso no son los datos de Horosmar (copialos de nuevo con «Copiar datos para la web»).' : 'No se pudo cargar: ' + ((er && (er.code || er.message)) || 'error');
       }
-      e.target.value = '';
     };
+    $id('hwImp').onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return; await importar(await f.text()); e.target.value = ''; };
+    $id('hwPegaOk').onclick = async () => { const t = $id('hwPega').value.trim(); if (!t) return; $id('hwPegaOk').disabled = true; await importar(t); $id('hwPega').value = ''; $id('hwPegaOk').disabled = false; };
   }
 
   /* ---------- archivos (PDF / fotos de facturas) ---------- */
