@@ -978,7 +978,7 @@ function renderResumen(){
   for(const {b} of bals){if(b.deb>0.005){deuda+=b.deb;nDeu++;}if(b.fav>0.005){favor+=b.fav;nFav++;}venc+=b.venc;prox+=b.prox;}
   const antPend=provSorted().map(p=>{const a=antDisp(p.id).reduce((t,o)=>t+D.ant.get(o.id).disp,0);const f=[...S.comp.values()].filter(c=>c.provId===p.id&&c.tipo!=='NC'&&D.comp.get(c.id).saldo>0.005&&c.vto&&c.vto<=addDays(t,7)).reduce((t,c)=>t+D.comp.get(c.id).saldo,0);return {p,a,f};}).filter(x=>x.a>0.005&&x.f>0.005);
   const porCam=new Map(),porCen=new Map();
-  for(const c of S.comp.values()){if((c.fecha||'').slice(0,7)!==mes)continue;compras+=sign(c)*(+c.total||0);
+  for(const c of S.comp.values()){if((c.fecha||'').slice(0,7)!==mes||otroSec(c))continue;compras+=sign(c)*(+c.total||0);
     for(const l of imps(c)){const v=sign(c)*(+l.importe||0);const k=l.patente||'Sin camión';porCam.set(k,(porCam.get(k)||0)+v);const k2=l.centro||'Sin centro';porCen.set(k2,(porCen.get(k2)||0)+v);}}
   const rows=bals.filter(x=>x.b.deb>0.005||x.b.fav>0.005).sort((a,b)=>b.b.deb-a.b.deb||b.b.fav-a.b.fav);
   const cheques=[];for(const o of S.ops.values()){if(o.estado==='anulada')continue;for(const m of (o.medios||[]))if((m.medio==='echeq'||m.medio==='cheque')&&m.fechaPago&&m.fechaPago>=t)cheques.push({o,m});}
@@ -1438,7 +1438,7 @@ function fuelStock(){let L=0,$=0;const t=today();
 function impLines(){const out=[],F=fifo();
   for(const [cid,al] of F.byComp){const c=S.comp.get(cid);if(!c)continue;const pr=precioLitro(c),u=compProd(c)==='urea';for(const {rid,l} of al){const m=S.mov.get(rid);if(!m)continue;out.push({c,mes:(m.fecha||'').slice(0,7),pat:camOf(m),cen:u?'Urea':'Combustible',imp:r2(l*pr),lts:u?0:l});}}
   for(const [rid,x] of F.left){if(!x.pr)continue;const m=S.mov.get(rid);out.push({c:{id:'',fecha:m.fecha,desc:'Remito '+(m.ticket||'')+' sin factura · precio estimado',_gas:m,_tr:(S.tra.get(m.transpId)||{}).razon||''},mes:(m.fecha||'').slice(0,7),pat:camOf(m),cen:x.urea?'Urea':'Combustible',imp:r2(x.l*x.pr),lts:x.urea?0:x.l});}
-  for(const c of S.comp.values()){const sg=sign(c);
+  for(const c of S.comp.values()){const sg=sign(c);if(otroSec(c))continue;
   for(const l of imps(c)){if(isFuelLine(l)&&!F.pre.has(c.id)&&(fuelStk(c,l)||F.fuel.has(c.id)))continue;out.push({c,mes:(c.fecha||'').slice(0,7),pat:normPat(l.patente)||'Sin camión',cen:l.centro||'Sin centro',imp:r2(sg*(+l.importe||0)),lts:sg*(+l.litros||0)});}}
   for(const g of gasLines())out.push({c:{id:'',fecha:g.m.fecha,desc:(g.cen)+' · '+fL(g.litros)+' L'+(g.chof!=='Sin chofer'?' · '+g.chof:''),_gas:g.m,_tr:g.tr},mes:g.mes,pat:g.pat,cen:g.cen,imp:g.imp,lts:g.cen==='Urea'?0:(+g.litros||0)});
   return splitTodas(out,['imp','lts']);}

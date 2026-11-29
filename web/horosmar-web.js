@@ -169,11 +169,28 @@
     const d = document.createElement('div');
     d.id = 'hwUser';
     d.innerHTML = `<span class="hw-chip">${esc(W.perfil.nombre || W.user.email)} · ${W.rol === 'admin' ? 'Administrador' : 'Consulta'}</span>
+      <button class="btn sm" id="hwDatos" title="Baja todos los datos para pasárselos a Claude y pedirle análisis">⬇ Datos para Claude</button>
       ${W.rol === 'admin' ? '<button class="btn sm" id="hwUsuarios">Usuarios</button>' : ''}
       <button class="btn sm ghost" id="hwSalirTop">Salir</button>`;
     top.appendChild(d);
     if ($id('hwUsuarios')) $id('hwUsuarios').onclick = abrirUsuarios;
+    $id('hwDatos').onclick = bajarDatos;
     $id('hwSalirTop').onclick = () => auth.signOut();
+  }
+
+  /* ---------- datos para Claude (análisis) ---------- */
+  async function bajarDatos() {
+    const b = $id('hwDatos'); b.disabled = true; const t0 = b.textContent; b.textContent = 'Preparando…';
+    try {
+      const out = { formato: 'horosmar-datos-1', generado: new Date().toISOString(), colecciones: {} };
+      for (const c of COLECCIONES) {
+        const s = await fs.collection(c).get();
+        out.colecciones[c] = {};
+        s.docs.forEach(d => { out.colecciones[c][d.id] = d.data(); });
+      }
+      await descargas.save({ filename: 'horosmar_datos_' + new Date().toISOString().slice(0, 10) + '.json', data: new Blob([JSON.stringify(out)], { type: 'application/json' }) });
+    } catch (e) { alert('No se pudieron bajar los datos.'); }
+    b.disabled = false; b.textContent = t0;
   }
 
   /* ---------- usuarios (solo administrador) ---------- */
